@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+     <div class = "important"><h1>Blogger Perfect</h1></div>
+
+
+    <main>
+        <div><h3>Networking blogs</h3></div>
+        <br>
+        <h3><a href="">What is a hub?</a></h3>
+        <h3><a href="">What is a switch?</a></h3>
+
+        
+            <div class="mydiv"></div>
+        <form method="POST" action="/login">
+
+    <label for="username">User Name:</label>
+    <input type="text" id="username" name="username" required>
+
+    <br><br>
+
+
+    <label for="password">Password:</label>
+    <input type="password" id="password"
+           name="password"
+           placeholder="Enter your password"
+           required>
+
+    <br><br>
+
+    <button type="submit" class="prim" style="position: relative; left: 30%; scale: 1.2; font-weight: bold; background-color: grey; color: greenyellow;">Login!</button>
+
+    
+    <a href="/signup">Signup</a> 
+
+</form>
+
+
+        
+        
+        
+
+    </main>
+</body>

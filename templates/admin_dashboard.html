@@ -1,0 +1,13 @@
+{% extends "admin_navbar.html" %}
+{%block admin_navbar%}
+<div>
+  <div>
+    <h4>Departments</h4> 
+  </div>
+  <table>
+    <tr><th>Dept_ID</th><th>Dept_Name</th><th>Number of instructors</th></tr>
+    {% for Dept in .chapters %}
+        <tr><td>chapter.title</td><td>Edit/Delete</td></tr>
+      {% endfor %}
+  </table>
+</div>

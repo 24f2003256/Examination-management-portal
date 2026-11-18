@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <title>{% block title %}Admin{% endblock %}</title>
+<style>
+
+  body {
+      margin: 0;
+      padding: 10px;
+      font-family: sans-serif;
+    }
+
+
+  .layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 24px;
+  }
+
+    .sidebar {
+          width: 220px;
+          flex-shrink: 0;
+        }
+
+    ul {
+      list-style-type: none;
+      margin: 0;
+      padding: 0;
+      width: 200px;
+      background-color: #f1f1f1;
+    }
+
+    li a {
+      display: block;
+      color: black;
+      padding: 8px 16px;
+      text-decoration: none;
+    }
+
+    li a:hover {
+      background-color: #555555;
+      color: white;
+    }
+
+
+
+    .search-container {
+      width: 200px;  
+      height: 100px;  
+      background: rgb(145, 145, 145);  
+    }
+
+
+
+
+
+        .search-container form {
+      display: flex;
+      align-items: center;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      padding: 6px 10px;
+      background-color: #fff;
+      transition: all 0.3s ease;
+    }
+
+        .search-container form:focus-within {
+      border-color: #007bff;
+      box-shadow: 0 0 8px rgba(0, 123, 255, 0.15);
+    }
+
+        .search-container input[type="search"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      padding: 8px 0;
+      color: #333;
+      background: transparent;
+      min-width: 0;
+    }
+
+        .search-container input[type="search"]::-webkit-search-decoration,
+    .search-container input[type="search"]::-webkit-search-cancel-button,
+    .search-container input[type="search"]::-webkit-search-results-button,
+    .search-container input[type="search"]::-webkit-search-results-decoration {
+      display: inline-block;
+    }
+
+
+    .search-container button:hover {
+      color: #007bff;
+      scale: 1.13
+    }
+
+
+    main {
+      flex: 1;
+      min-width: 0;
+    }
+
+
+    /* Results Table Styling */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 24px;
+      background: #fff;
+    }
+
+        th, td {
+      border: 1px solid #e0e0e0;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+
+    th {
+      background-color: #f1f1f1;
+    }
+
+
+
+
+
+
+
+
+
+    
+
+
+
+</style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Gray Vertical Navbar</h2>
+
+      <ul>
+        <li><a href="{{ url_for('dashboard') }}">Home</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#examinations">Examinations</a></li>
+        <li><a href="#examiners">Examiners</a></li>
+        <li><a href="#students">Students</a></li>
+      </ul>
+
+      <div class="search-container">
+        <form method="GET" action="{{ url_for('search') }}">
+          <input
+            type="search"
+            name="q"
+            value="{{ request.args.get('q', '') }}"
+            placeholder="Search..."
+            required
+          >
+          <button type="submit" aria-label="Search">&#128269;</button>
+        </form>
+      </div>
+    </aside>
+
+     <main>
+      {% if query is defined and query %}
+        <h2>Search Results for "{{ query }}"</h2>
+
+        {% if results %}
+          {% for table_name, rows in results.items() %}
+            <h3>Table: {{ table_name }}</h3>
+            <table>
+              <thead>
+                <tr>
+                  {% for col_name in rows.keys() %}
+                    <th>{{ col_name }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rows %}
+                  <tr>
+                    {% for value in row.values() %}
+                      <td>{{ value }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endfor %}
+        {% else %}
+          <p>No matching records found across any table.</p>
+        {% endif %}
+      {% else %}
+        {% block content %}{% endblock %}
+      {% endif %}
+    </main>
+  </div>
+</body>
+
+
+
+</html>
+

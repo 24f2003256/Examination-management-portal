@@ -1,0 +1,67 @@
+#navigationBarList{
+    display: inline-block;
+    margin: 0;
+    margin-right: 10px;
+    padding: 10px;
+    background-color: black;    
+    font-size: 25px;
+    color: red;
+    width: 100%;
+}
+#navigationBarList li{
+    display: inline;
+    width: 100px;
+    margin-right: 20px;
+    background-color: rgb(155, 155, 155);
+}
+.items {
+    background-image: url(IMG-19297936_m_jpeg_1.webp);
+}
+li {
+    margin: 2px;    
+    background-image: url(IMG-19297936_m_jpeg_1.webp);
+    border-radius: 5px;
+}
+li :hover {
+    
+} 
+a :hover{
+    transform: scale(1.1);
+}
+.mydiv {
+    position: absolute;
+    
+    width: 200px;
+    height: 200px;
+    
+}
+
+.mydiv:hover {
+    
+}
+
+.mytextarea {
+    
+}
+span {
+    width: fit-content;
+}
+form textarea :hover{
+    transform: scale(1.1); 
+}
+textarea ::selection { background:#B9B9B9; color:#000000; }
+
+div{
+    margin-bottom: 5px;
+}
+
+.important{
+    margin-left: 30%;
+    border: 2px solid;
+    width: fit-content;
+    border-width: 1.2 em;
+}
+
+.mydiv:hover{
+    scale: 1.1
+}
