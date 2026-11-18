@@ -72,25 +72,25 @@ def deleteCourse (course_id):
 def viewExaminers():
     pass
 
-@app.route ("admin/examinations")
+@app.route ("/admin/examinations")
 def viewExaminations ():
     pass
 
 
-@app.route("admin/examinations/addexams")
+@app.route("/admin/examinations/addexams")
 def addExaminations ():
     pass
 
 
-@app.route ("admin/examinations/delete/<int: examination_id>")
+@app.route ("/admin/examinations/delete/<int: examination_id>")
 def deleteExaminations (examination_id):
     pass
 
-@app.route ("admin/examination/edit/<int: examination_id>") 
+@app.route ("/admin/examination/edit/<int: examination_id>") 
 def editExaminations (examination_id):              
     pass
 
-@app.route("admin/examination/editrubrics<int: examination_id>") 
+@app.route("/admin/examination/editrubrics<int: examination_id>") 
 def editRubrics(examination_id):    
     pass
 
