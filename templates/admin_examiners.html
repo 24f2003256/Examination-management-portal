@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+{% extends "admin_navbar.html" %}
+
+{%block admin_navbar%}
+<h2>Examiners:</h2>
+
+{% if examiners %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Contact details</th>
+                    <th>Dept</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ examiners.examiner_id }}</td>
+                    <td>{{ examiners.user.user_name }}</td>
+                    <td>{{ examiners.user.mail_id }}</td> 
+                    <td>{{ examiners.dept }}</td> 
+                    {% if examiners.status == 1 %} <!--Int!!-->  
+                        <td>{{ "Active" }}</td>
+                    {% endif %}   
+                    {% if examiners. status == 2 %}
+                        <td>{{ "Inactive" }}        </td>
+                    {% endif %}
+                    <td><button href="">View</button> <button>Approve</button></td>                 
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No users found in the database.</p>
+    {% endif %}
