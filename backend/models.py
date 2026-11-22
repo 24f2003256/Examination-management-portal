@@ -15,6 +15,9 @@ class User(db.Model): # Parent
     profiles = db.relationship ('Profile', cascade='all,delete', backref='user', lazy=True)  
     examiners = db.relationship ('Examiners', cascade='all,delete', backref='user', lazy=True) 
 
+    def __repr__(self):
+        return "<User's name is %r>" % self.user_name
+
 class Profile (db.Model): 
     __tablename__='profiles'
     profile_id=db.Column(db.Integer,primary_key=True)  
@@ -87,14 +90,17 @@ class Course (db.Model): # Parent
     __tablename__= 'courses'
 
     course_id=db.Column (db.Integer, primary_key = True) 
-    course_name = db.Column (db.String, nullable=False) 
-    course_code = db.Column (db.String, nullable=False) 
-    description=db.Column (db.String, nullable=False)
-    status=db.Column(db.Integer, nullable=False)
-    instructor_id = db.Column (db.Integer, nullable=False) 
-    date_started = db.Column (db.Date) 
+    course_name = db.Column (db.String, nullable=False) #
+    course_code = db.Column (db.String, nullable=False) #
+    description=db.Column (db.String, nullable=False) #
+    status=db.Column(db.Integer, nullable=False) #
+    instructor_id = db.Column (db.Integer, db.ForeignKey('instructors.instructor_id'), nullable=False) #
+    date_started = db.Column (db.Date) #
 
-class BookedSlots (db.Model):
+    instructors = db.relationship ('Instructors', cascade = 'all, delete', backref='course', lazy=True)
+ 
+ 
+class BookedSlots (db.Model): 
     __tablename__= 'booked_slots'
     
     booking_id=db.Column (db.Integer, primary_key = True) 
@@ -157,13 +163,12 @@ class AdminRubrics(db.Model):
 class Instructors(db.Model): 
     __tablename__='instructors' 
 
-    instructor_id=   db.Column(db.Integer, primary_key=True)
-    instr_name=db.Column(db.String)
-    dept= db.Column(db.String, db.ForeignKey ('depts.department_id'), nullable=False) 
-    email=db.Column(db.String)
-    phone=db.Column(db.String)
-    date_of_joining=db.Column(db.Date) 
-    instructor_examiners=db.relationship('Instructor_Examiner', cascade='all, delete')
+    instructor_id =   db.Column(db.Integer, primary_key=True) 
+    instr_name=db.Column(db.String) # 
+    dept= db.Column(db.String, db.ForeignKey ('depts.department_id'), nullable=False) # 
+    course_id=db.Column (db.String, db.ForeignKey('courses.course_id'), nullable=False) 
+    instructor_examiners=db.relationship('Instructor_Examiner', cascade='all, delete', backref='instructor_id', lazy=True) 
+    courses=db.relationship('Course', cascade='all, delete', backref='instructor', lazy=True) 
 
 class InstructorExaminer (db.Model):
     __tablename__='instructor_examiner'

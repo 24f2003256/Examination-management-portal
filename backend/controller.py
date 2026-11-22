@@ -35,42 +35,82 @@ def admin_dashboard(user_id):
     instructors=Instructors.query.all()
     return render_template("admin_dashboard.html",user=user,courses=courses, depts=depts, instructors=instructors) 
 
-@app.route ("/admin/courses", methods=["GET"])
+@app.route ("/admin/courses/<int:user_id>", methods=["GET"])
 def viewCourses ():
     courses = db.session.execute(db.select(Course)).scalars().all()
     return render_template("admin_courses.html", courses=courses)  
 
-@app.route ("/admin/courses/<int:course_id>/update", methods=["GET","POST"])
+@app.route ("/admin/courses/<int:course_id>/update", methods=["GET","POST"]) 
 def editCourses(course_id):
-    course=Course.get_or_404(course_id)
+    course=Course.query.get_or_404(course_id)
     if request.method == "POST":
           new_cc=request.form.get("course_code") 
-          new_name=request.form.get("course_name")
+          new_name=request.form.get("course_name") 
           new_description = request.form.get("description")
           new_status = request.form.getlist("status")
           new_date_started = request.form.get("date")
           new_instructor=request.form.get("instructor")
+ 
     
     return render_template(course)       
 
-@app.route ("/admin/courses/add", methods=["GET","POST"])
-def addCourses ():         
-    pass
+@app.route ("/admin/courses/add/<int:user_id>", methods=["GET","POST"])
+def addCourses (user_id):         
+    user=User.query.get_or_404(user_id)
+    # new_course = Course (course_code=request.form.get('course_code'), course_name=request.form.get('course_name'), description=request.form.get ('description'), status=request.form.getlist('status'), date_started=request.form.get ('date_started'), instructor_id=request.form.get ('instructor_id'))
+
+    if request.method=='POST':
+        new_course = Course (course_code=request.form.get('course_code'), course_name=request.form.get('course_name'), description=request.form.get ('description'), status=request.form.getlist('status'), date_started=request.form.get ('date_started'), instructor_id=request.form.get ('instructor_id'))
+        db.session.add(new_course) 
+        db.session.commit () 
+
+        new_instructor_course_id = new_course.course_id
+        instructor = Instructors.query.get_or_404 (new_course.instructor_id) 
+
+        instructor.course_id=new_instructor_course_id 
+
+        course_name = Instructors.courses.course_name 
+        if course_name=="Physics - 1": 
+            instructor.dept="Physics"  
+        elif course_name=="Maths - 1":
+            instructor.dept="Maths"      
+
+        db.session.commit () 
+
+        return redirect (url_for ("viewCourses"), user=user) 
+
+    else:
+        return render_template ("admin_courses.html", user_id=user_id) # ?? 
 
 
 
 
 
 
-@app.route ("/admin/courses/<int:course_id>/delete", methods=["GET", "POST"])
-def deleteCourse (course_id):
-    pass
+
+@app.route ("/admin/courses/<int: user_id>/<int:course_id>/delete", methods=["GET", "POST"])
+def deleteCourse (user_id, course_id): 
+    user = User.query.get_or_404(user_id) 
+    course = Course.query.get_or_404 (course_id) 
+
+    db.session.delete (course)
+    db.session.commit()
+    return redirect(url_for("viewCourses", user_id=user.id))    
+
+
+    
 
 
 
-@app.route ("/admin/examiners")
-def viewExaminers():
-    pass
+@app.route ( "/admin/examiners/<int: user_id>" )
+def viewExaminers(user_id):
+    user=User.query.get_or_404(user_id) 
+      
+    examiners = Examiners.query.all() 
+
+    return render_template ("admin_examiners.html", user=user, examiners=examiners)   
+
+    
 
 @app.route ("/admin/examinations")
 def viewExaminations ():
