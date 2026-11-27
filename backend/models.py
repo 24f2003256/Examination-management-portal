@@ -30,7 +30,7 @@ class Examination(db.Model):
     __tablename__='examinations'
 
     examination_id=db.Column (db.Integer, primary_key = True) 
-    course_id=db.Column(db.Integer, db.ForeignKey ('course.course_id'), nullable=False)
+    course_id=db.Column(db.Integer, db.ForeignKey ('courses.course_id'), nullable=False)
     examination_name=db.Column (db.String, nullable=True) 
     type=db.Column (db.String, nullable=True) 
     max_marks=db.Column (db.String, nullable=False)
@@ -86,19 +86,20 @@ class Results (db.Model):
     booking_id=db.Column (db.Integer, db.ForeignKey('booked_slots.booking_id'), nullable=False)
     marks=db.Column (db.Integer)
 
-class Course (db.Model): # Parent
-    __tablename__= 'courses'
+class Course(db.Model):
+    __tablename__ = 'courses'
 
-    course_id=db.Column (db.Integer, primary_key = True) 
-    course_name = db.Column (db.String, nullable=False) #
-    course_code = db.Column (db.String, nullable=False) #
-    description=db.Column (db.String, nullable=False) #
-    status=db.Column(db.Integer, nullable=False) #
-    instructor_id = db.Column (db.Integer, db.ForeignKey('instructors.instructor_id'), nullable=False) #
-    date_started = db.Column (db.Date) #
+    course_id = db.Column(db.Integer, primary_key=True)
+    course_name = db.Column(db.String, nullable=False)
+    course_code = db.Column(db.String, nullable=False)
+    description = db.Column(db.String, nullable=False)
+    status = db.Column(db.Integer, nullable=False)
+    instructor_id = db.Column(db.Integer, db.ForeignKey('instructors.instructor_id'), nullable=False)
+    date_started = db.Column(db.Date)
 
-    instructors = db.relationship ('Instructors', cascade = 'all, delete', backref='course', lazy=True)
- 
+    instructors = db.relationship('Instructors', cascade='all, delete', backref='course', lazy=True)
+    # uselist=False makes course.examination return a single Examination object instead of a list
+    examination = db.relationship('Examination', cascade='all, delete', backref='courses', uselist=False, lazy=True)   
  
 class BookedSlots (db.Model): 
     __tablename__= 'booked_slots'

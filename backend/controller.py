@@ -112,33 +112,54 @@ def viewExaminers(user_id):
 
     
 
-@app.route ("/admin/examinations")
-def viewExaminations ():
+@app.route ("/admin/examinations/<int: user_id>")
+def viewExaminations (user_id):
+    user=User.query.get_or_404(user_id) 
+
+    examinations = Examination.query.all()
+
+    return render_template ("", ,)                                                          
+
+
+@app.route("/admin/examinations/<int: user_id>/addexams")
+def addExaminations (user_id):
     pass
 
 
-@app.route("/admin/examinations/addexams")
-def addExaminations ():
-    pass
+@app.route ("/admin/examinations/<int: user_id>/delete/<int: examination_id>")
+def deleteExaminations (user_id, examination_id):
+    exam = db.get_or_404(Examination, examination_id)
+
+    db.session.delete(exam)
+    db.session.commit()
+
+    return redirect (url_for("viewExaminations"))   
+
+@app.route ("/admin/examination/<int: user_id>/edit/<int: examination_id>", methods=["GET", "POST"]) 
+def editExaminations (user_id, examination_id):              
+    exam = db.get_or_404(Examination, examination_id)
+
+    if request.method == "POST": 
+
+        new_code = request.form.get("course_code")
+        exam.courses.course_code = new_code
+        exam.examination_name = request.form.get("examination_name")  
+        exam.max_marks=request.form.get ("max_marks")
+        
 
 
-@app.route ("/admin/examinations/delete/<int: examination_id>")
-def deleteExaminations (examination_id):
-    pass
+    
 
-@app.route ("/admin/examination/edit/<int: examination_id>") 
-def editExaminations (examination_id):              
-    pass
 
-@app.route("/admin/examination/editrubrics<int: examination_id>") 
-def editRubrics(examination_id):    
+@app.route("/admin/examination/<int: user_id>/editrubrics<int: examination_id>") 
+def editRubrics(user_id, examination_id):    
     pass
 
 def escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
-@app.route("/search")
-def search():
+@app.route("/search<int: user_id>")
+def search(user_id): 
     query = request.args.get("q", "").strip()
     grouped_results = {}
 
