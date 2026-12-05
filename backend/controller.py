@@ -112,17 +112,16 @@ def viewExaminers(user_id):
 
     
 
-@app.route ("/admin/examinations/<int: user_id>")
-def viewExaminations (user_id):
-    user=User.query.get_or_404(user_id) 
+@app.route ("/admin/examinations")
+def viewExaminations ():
+    
+	examinations = Examination.query.all () 
 
-    examinations = Examination.query.all()
-
-    return render_template ("", ,)                                                          
+	return render_template ( "admin_examinations.html", examinations=examinations)
 
 
-@app.route("/admin/examinations/<int: user_id>/addexams")
-def addExaminations (user_id):
+@app.route("/admin/examinations/addexams")
+def addExaminations ():
     pass
 
 
@@ -191,4 +190,3 @@ def search(user_id):
                 grouped_results[table_name] = dict_rows
 
     return render_template("search.html", results=grouped_results, query=query)
-
