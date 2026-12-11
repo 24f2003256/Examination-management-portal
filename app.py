@@ -8,9 +8,11 @@ def initial_setup():
     app=Flask(__name__)
 
     app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///quiz_data.sqlite3" 
-    app.app_context().push()
+    
     # database setup
     # API setup(optional)
+    db.init_app(app)
+    app.app_context().push()
     print("Examination Management app started...") 
     return app 
 

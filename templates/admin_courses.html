@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/styles/main.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">   
-  <title>Admin</title>
+    <title>Admin</title>
 </head>
+{% extends "admin_navbar.html" %}
+
+{%block admin_navbar%}
 <body>
     <table>
     <thead>
@@ -27,9 +26,10 @@
             <td>{{ course.course_name }}</td>
             <td>{{ course.description }}</td>
 
-            <td>{{ "Booked" if course.status else "Unbooked" }}</td>
+            <td>{{ course.status }}</td>
             <td>
-              
+                <a href="/admin/courses/course.course_id/update">Edit</a>/
+                <a href="/admin/courses/user_id>/<int:course_id>/delete"></a>
             </td>
         </tr>
         {% else %}
@@ -39,3 +39,6 @@
         {% endfor %}
     </tbody>
 </body> 
+</html>
+
+{% endblock %}

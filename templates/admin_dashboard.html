@@ -6,8 +6,18 @@
   </div>
   <table>
     <tr><th>Dept_ID</th><th>Dept_Name</th><th>Number of instructors</th></tr>
-    {% for Dept in .chapters %}
+    {% for Dept in .depts %}
         <tr><td>chapter.title</td><td>Edit/Delete</td></tr>
       {% endfor %}
+  </table>
+  <br>
+  <table>
+    <tr><th>Course_Name</th><th>Course_ID</th></tr>
+    {% for Course in .courses %}
+      <tr>
+          <td>Course.course_name</td> 
+          <td>Course.course_id</td>
+      </tr>
+    {% endfor %}
   </table>
 </div>
