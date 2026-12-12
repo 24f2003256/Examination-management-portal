@@ -80,18 +80,28 @@ class RubricCriteria (db.Model):
     __tablename__ = 'rubrics_criteria'      
 
     rubric_id = db.Column(db.Integer, primary_key=True)
-    examination_id = db.Column(db.Integer, db.ForeignKey('examinations.examination_id'), nullable=False)
-    bookedslots_id = db.Column(db.Integer, db.ForeignKey('booked_slots.booking_id'))
+    examination_id = db.Column(db.Integer, db.ForeignKey('examinations.examination_id'), nullable=False) 
     admin_id = db.Column(db.Integer, db.ForeignKey (User.user_id), nullable = True) 
-    rubric_name = db.Column (db.String, nullable = False) 
-    criteria = db.Column (db.String, nullable=False, primary_key=True)    
-    description=db.Column (db.String, nullable = False) 
-    weightage=db.Column (db.Integer) 
+    criteria_name = db.Column (db.String, nullable = True) 
+    # description=db.Column (db.String, nullable = False) 
+    
+
+    bookedslots = db.relationship ('BookedSlots', cascade = 'all, delete', backref = 'rubrics', lazy = True)
+    admins = db.relationship ('User', cascade = 'all, delete', backref = 'rubrics', lazy = True)    
+    criteria = db.relationship ('Criteria', cascade='all, delete', backref = 'rubrics', lazy=True)          
+
+class Criteria (db.Model):
+    __tablename__='criteria'
+
+    criteria_id = db.Column(db.Integer, primary_key=True)
+    rubric_id=db.Column(db.Integer,db.ForeignKey ('rubrics_criteria.rubric_id'))
+    criteria_name = db.Column(db.String)
+    description=db.Column (db.String, nullable = False)     
+
+    weightage=db.Column (db.Integer, default=100) 
     max_marks=db.Column (db.Integer) 
     marks_given=db.Column (db.Integer, default=0)
 
-    admins = db.relationship ('User', cascade = 'all, delete', backref = 'rubrics', lazy = True)    
-    
 
 class Results (db.Model):
     __tablename__='results' 
@@ -124,6 +134,7 @@ class BookedSlots (db.Model):
     student_id=db.Column (db.Integer, db.ForeignKey('students.student_id'), primary_key=False)
     status=db.Column(db.String) 
     booking_date=db.Column(db.Date, primary_key=False) 
+    rubric_id=db.Column(db.Integer, db.ForeignKey("RubricCriteria.rubric_id"), nullable=False) 
     slot_id=db.Column(db.Integer, db.ForeignKey ('examination_slots.slot_id'), nullable=False) 
 
    

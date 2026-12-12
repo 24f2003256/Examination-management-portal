@@ -20,7 +20,7 @@ def initial_setup():
 app=initial_setup() # call the above function
 
 
-from backend.controller import *
+from backend.controller import * # #   
 
 if __name__=="__main__":
     app.run(debug=True)
