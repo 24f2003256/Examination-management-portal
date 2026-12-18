@@ -17,7 +17,6 @@ def user_login():
 
     if request.method == "POST":
 
-        # Get data from the form
         mailid = request.form.get("username")
         pwd = request.form.get("password")
 
@@ -56,7 +55,7 @@ def signup ():
     return render_template ("signup.html")      
 
 
-@app.route("/admin/<int:user_id>",methods=["GET","POST"])
+@app.route("/admin/<int:user_id>/",methods=["GET","POST"])
 def admin_dashboard(user_id):
     user=User.query.get_or_404(user_id) 
     courses=Course.query.all()
@@ -64,7 +63,7 @@ def admin_dashboard(user_id):
     instructors=Instructors.query.all()
     return render_template("admin_dashboard.html",user=user,courses=courses, depts=depts, instructors=instructors) 
 
-@app.route ("/admin/courses/<int:user_id>", methods=["GET"])
+@app.route ("/admin/courses/<int:user_id>/", methods=["GET"])
 def viewCourses (user_id):
     courses = db.session.execute(db.select(Course)).scalars().all()
     return render_template("admin_courses.html", courses=courses)  
@@ -73,15 +72,17 @@ def viewCourses (user_id):
 def editCourses(course_id):
     course=Course.query.get_or_404(course_id)
     if request.method == "POST":
+          
           new_cc=request.form.get("course_code") 
           new_name=request.form.get("course_name") 
           new_description = request.form.get("description")
           new_status = request.form.getlist("status")
           new_date_started = request.form.get("date")
           new_instructor=request.form.get("instructor")
- 
+          
+          db.session.commit()
     
-    return render_template(course)       
+    return render_template("admin_courses.html")       
 
 @app.route ("/admin/courses/add/<int:user_id>", methods=["GET","POST"]) 
 def addCourses (user_id):         
@@ -132,8 +133,9 @@ def deleteCourse (user_id, course_id):
 
 
 
-@app.route ( "/admin/examiners/<int: user_id>" )
+@app.route ( "/admin/examiners/<int: user_id>/" )
 def viewExaminers(user_id):
+
     user=User.query.get_or_404(user_id) 
       
     examiners = Examiners.query.all() 
@@ -146,21 +148,18 @@ def viewExaminers(user_id):
 )
 def approveExaminerSlot(user_id, slot_id):
 
-    # Verify admin
     user = User.query.get_or_404(user_id)
 
     if user.role != 1:
         flash("Unauthorized access!", "error")
         return redirect(url_for("home"))
 
-    # Get the examiner-created slot
     slot = Slot.query.filter_by(
         slot_id=slot_id,
         created_by="Examiners",
         period_id=None if False else Slot.period_id
     ).first_or_404()
 
-    # Ensure this slot was created during a slot creation period
     if slot.period_id is None:
         flash("This slot is not subject to examiner slot approval.", "error")
         return redirect(url_for("viewExaminations"))
@@ -191,7 +190,7 @@ def approveExaminerSlot(user_id, slot_id):
         slot=slot
     )    
 
-@app.route ("/admin/examinations")
+@app.route ("/admin/examinations/")
 def viewExaminations ():
     
 	examinations = Examination.query.all () 
@@ -253,9 +252,9 @@ def addrubricsadmin(user_id,exam_id):
         db.session.commit()
 
         new_criteria = [
-        criteria1 = Criteria (rubric_id = rubricCriteria.rubric_id,max_marks=35, weightage=35)
-        criteria2=Criteria (rubric_id = rubricCriteria.rubric_id,max_marks=35, weightage=35)
-        criteria3=Criteria(rubric_id = rubricCriteria.rubric_id,max_marks=30, weightage=30)
+            criteria1 = Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_1"), max_marks=35, weightage=35,description=request.form.get ("c_desc_1")),
+            criteria2=Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_2"), max_marks=35, weightage=35,description=request.form.get ("c_desc_2")),
+            criteria3=Criteria(rubric_id = rubricCriteria.rubric_id,criteria_name=request.form.get ("c_name_1"), max_marks=30, weightage=30,description=request.form.get ("c_desc_3"))
         ]
 
         db.session.add_all(new_criteria)
@@ -351,7 +350,7 @@ def search(user_id):
 
     return render_template("search.html", results=grouped_results, query=query)
 
-@app.route ("/examiner/<int:user_id>")
+@app.route ("/examiner/<int:user_id>/")
 def examiner_dashboard(user_id):
     user=User.query.get_or_404(user_id)
     courses=Course.query.all()
@@ -360,13 +359,13 @@ def examiner_dashboard(user_id):
 
     return render_template("examiner_dashboard.html", courses=courses, instructors=instructors, depts=depts, user=user) 
 
-@app.route ("/examiner/<int:user_id>/examinations")
+@app.route ("/examiner/<int:user_id>/examinations/")
 def examiner_examinations(user_id, exam_id = 0):
 
         
     user=User.query.get_or_404(user_id) 
 
-    target_examiner_id = user.user_id  # Assuming the examiner's user ID is the same as the logged-in user's ID 
+    target_examiner_id = user.user_id  
     examinations = (
     Examination.query.join(Examiners)
     .filter(Examiners.examiner_id == target_examiner_id)
@@ -375,7 +374,7 @@ def examiner_examinations(user_id, exam_id = 0):
 
     return render_template("examiner_examinations.html", user=user, examinations=examinations) 
 
-@app.route ("/examiner/<int:user_id>/examinations/<int:exam_id>/availability")
+@app.route ("/examiner/<int:user_id>/examinations/<int:exam_id>/availability/")
 def availablity (user_id,exam_id):
     user = User.query.get_or_404(user_id)
     exam = Examination.query.get_or_404(exam_id)
@@ -403,7 +402,6 @@ def create_st_as_examiner(user_id, exam_id):
 
     today = date.today()
 
-    # Find the currently active slot creation period
     active_period = SlotCreationPeriods.query.filter(
         SlotCreationPeriods.examination_id == exam_id,
         SlotCreationPeriods.status == "Open",
@@ -411,7 +409,6 @@ def create_st_as_examiner(user_id, exam_id):
         SlotCreationPeriods.end_date >= today
     ).first()
 
-    # Fetch admin-created slots that examiners can select
     admin_slots = Slot.query.filter_by(
         examination_id=exam_id,
         created_by="Admins",
@@ -443,24 +440,11 @@ def create_st_as_examiner(user_id, exam_id):
                 flash("End time must be after start time.", "error")
                 return redirect(request.url)
 
-            # Check overlapping slots for this examiner
-            overlap = Slot.query.filter(
-                Slot.examiner_id == examiner.examiner_id,
-                Slot.examination_id == exam_id,
-                Slot.date == slot_date,
-                Slot.start_time < end_time,
-                Slot.end_time > start_time
-            ).first()
 
-            if overlap:
-                flash("You already have a slot during this time.", "error")
-                return redirect(request.url)
-
-            # Create examiner slot - waiting for admin approval
             slot = Slot(
                 examination_id=exam_id,
                 examiner_id=examiner.examiner_id,
-                date=slot_date,
+                booking_date=slot_date,
                 period_id=active_period.period_id,
                 start_time=start_time,
                 end_time=end_time,
@@ -529,19 +513,15 @@ def choose (user_id, exam_id,slot_id):
 )
 def createSlots(user_id, examination_id, examiner_id):
 
-    # Verify admin
     user = User.query.get_or_404(user_id)
 
-    # Verify examination
     exams = Examination.query.get_or_404(examination_id)
 
-    # Verify examiner belongs to this examination
     examiner = Examiners.query.filter_by(
         examiner_id=examiner_id,
         examination_id=examination_id
     ).first_or_404()
 
-    # Retrieve slot creation periods for this examination
     periods = SlotCreationPeriods.query.filter_by(
         examination_id=examination_id
     ).all()
@@ -549,7 +529,7 @@ def createSlots(user_id, examination_id, examiner_id):
     if request.method == "POST":
 
         try:
-            # Get form data
+
             period_id = request.form.get("period_id")
             date_str: str | None = request.form.get("date")
 
@@ -566,7 +546,6 @@ def createSlots(user_id, examination_id, examiner_id):
 
             status = request.form.get("status") or "Available"
 
-            # Validate time
             if start_time >= end_time:
                 flash("End time must be after start time.", "error")
                 return render_template(
@@ -577,7 +556,6 @@ def createSlots(user_id, examination_id, examiner_id):
                     periods=periods
                 )
 
-            # Verify selected period belongs to examination
             period = SlotCreationPeriods.query.filter_by(
                 period_id=period_id,
                 examination_id=examination_id
@@ -587,29 +565,15 @@ def createSlots(user_id, examination_id, examiner_id):
                 flash("Invalid slot creation period.", "error")
                 return redirect(request.url)
 
-            # Validate slot date against creation period
             if not (period.start_date <= slot_date <= period.end_date):
                 flash("Slot date is outside the allowed period.", "error")
                 return redirect(request.url)
 
-            # Check overlapping slots for the examiner
-            overlapping_slot = Slot.query.filter(
-                Slot.examiner_id == examiner_id,
-                Slot.examination_id == examination_id,
-                Slot.date == slot_date,
-                Slot.start_time < end_time,
-                Slot.end_time > start_time
-            ).first()
 
-            if overlapping_slot:
-                flash("Examiner already has a slot during this time.", "error")
-                return redirect(request.url)
-
-            # Create new slot
             slot = Slot(
                 Slot.examination_id=examination_id,
                 examiner_id=examiner_id,
-                date=slot_date,
+                booking_date=slot_date,
                 period_id=period.period_id,
                 start_time=start_time,
                 end_time=end_time,
@@ -644,13 +608,12 @@ def createSlots(user_id, examination_id, examiner_id):
         periods=periods
     )
 
-@app.route ("/admin/students/<int: user_id>")
+@app.route ("/admin/students/<int: user_id>/")
 def viewStudents (user_id):
 
     user = User.query.get_or_404(user_id)
     examinations = Examination.query.all()
 
-    # Fetch student booking details
     query = db.session.query(
         Students.student_id,
         Course.course_id,
@@ -699,7 +662,7 @@ def viewStudents (user_id):
             
 
 
-@app.route("/student/<int: user_id>")
+@app.route("/student/<int: user_id>/")
 def studentDashboard (user_id):
     user=User.query.get_or_404 (user_id)
 
@@ -710,17 +673,15 @@ def studentDashboard (user_id):
 
     return render_template("student_dashboard.html", user=user,bookedslots=bookedslots,bookings=bookings)
    
-@app.route("/student/<int:user_id>/slots", methods=["GET"])
+@app.route("/student/<int:user_id>/slots/", methods=["GET"])
 def viewAvailableSlots(user_id):
 
     user = User.query.get_or_404(user_id)
 
-    # Get student record
     student = Students.query.filter_by(
         student_id=user_id
-    ).first_or_404()
+    ).first_or_404()    
 
-    # Fetch available slots for the student's examination
     available_slots = db.session.query(
         Slot,
         Examination,
@@ -736,7 +697,7 @@ def viewAvailableSlots(user_id):
         Slot.booked_count < Slot.max_capacity,
         (Slot.status == "Available") or (Slot.status=="Booked") 
     ).order_by(
-        Slot.date,
+        Slot.booking_date,
         Slot.start_time
     ).all()
 
@@ -747,8 +708,7 @@ def viewAvailableSlots(user_id):
         available_slots=available_slots
     )
     
-
-@app.route("/examiner/<int:user_id>/booked_slots")
+@app.route("/examiner/<int:user_id>/booked_slots/")
 def examiner_slots(user_id):
 
     user = User.query.get_or_404(user_id)
@@ -771,7 +731,7 @@ def examiner_slots(user_id):
         Examination.course_id == Course.course_id
     ).join(
         Students,
-        BookedSlots.student_id == Students.student_id
+        BookedSlots.student_id == Students.student_id       
     ).join(
         User,
         Students.student_id == User.user_id
@@ -792,33 +752,36 @@ def changeRubrics (user_id, slot_id):
     user = User.query.get_or_404(user_id)
     slot = BookedSlots.query.get_or_404(slot_id)
 
-    st=slot.student_id
-    date=slot.slots.date
+    s_id = slot.booking_id      
+    st=slot.student_id      
+    date=slot.slots.date        
+    criteria1 = Criteria.query.filter_by (rubric_id=slot.rubric_id).all     ()
 
     if request.method=="POST":
         r = slot.rubrics
         c_n = r.criteria_name
         criteria = Criteria.query.filter_by(rubric_id=slot.rubric_id).all()
         
-        criteria[0].criteria_name = 'criteria1'
-        criteria[0].description=request.form.get("desc1")
         criteria[0].marks_given=request.form.get("marks1") 
 
-        criteria[1].criteria_name = 'criteria2'
-        criteria[1].description=request.form.get("desc2")
-        criteria[1].marks_given=request.form.get("marks2")    
+        criteria[1].marks_given=request.form.get("marks2") 
 
-        return redirect (url_for("examiner_slots", user_id=user.user_id))
+        criteria[2].marks_given=request.form.get("marks3")
 
+        db.session.commit ()
 
+        return redirect (url_for("examiner_slots", user_id=user.user_id))                       
 
-@app.route("/student/<int: user_id>/profile_info", methods=["GET", "POST"])
+    return render_template("changeRubrics.html", criteria=criteria1, user=user, slot=slot)              
+
+@app.route("/student/<int: user_id>/profile_info/", methods=["GET", "POST"])
 def view_update_profile (user_id):  
     user = User.query.get_or_404(user_id)
 
     profile=Profile.query.filter_by(user_id=user.user_id).first_or_404()
 
     if request.method=="POST":
+
         profile.full_name=request.form.get("full_name")
         profile.phone_no=request.form.get("phone_no")
         profile.address=request.form.get("address")
@@ -829,7 +792,7 @@ def view_update_profile (user_id):
 
     return render_template ("profile.html", user = user, profile=profile)       
 
-@app.route("/student/<int:user_id/exams")
+@app.route("/student/<int:user_id/exams/")
 def view_assigned_exams(user_id):
         user = User.query.get_or_404(user_id)        
 
@@ -846,3 +809,64 @@ def view_det(user_id, exam_id):
     exam = Examination.query.get_or_404(exam_id)
 
     return render_template ("view_det.html", user=user, exam=exam) 
+
+@app.route("/student/slots/booking/<int: user_id>/<int: exam_id>/", methods = ["GET","POST"])
+def confirmation_prompt (user_id, exam_id):
+
+    student=Students.query.get(user_id)
+    exam=Examination.query.get(exam_id)
+    
+    if request.method=="POST":
+        selected_button = request.form.get("action")
+
+        if selected_button=="Confirm_Booking":
+            return redirect(url_for("student_books", student_id=student.student_id, exam_id=exam.examination_id))           
+        if selected_button=="Not_Confirm_Booking":
+            return redirect(url_for("viewAvailableSlots", user_id=user_id))
+
+    return render_template("confirmation.html", user_id=user_id, exam_id=exam_id)          
+
+@app.route("/student/slots/cancellation/<int: user_id>/<int: exam_id>/")
+def confirmation_prompt_2 (user_id, exam_id):
+
+    student=Students.query.get(user_id)
+    exam=Examination.query.get(exam_id)
+
+    if request.method=="POST":
+        selected_button = request.form.get("action")
+
+        if selected_button=="Confirm_Cancellation":
+            return redirect(url_for("student_cancels", student_id=student.student_id, exam.examination_id))       
+    return render_template ("confirmation2.html")
+
+@app.route("/student/<int:student_id/exams/booking/<int: exam_id>")
+def student_books (student_id, exam_id):   
+
+    student = Students.query.get_or_404(student_id)        
+    exam = Examination.query.get_or_404 (exam_id)
+
+    booked_slot = student.booked_slots
+    slot_to_be_confirmed = student.query.filter_by (examination_id = exam.examination_id).all()
+    booked_slot=slot_to_be_confirmed[0].booked_slots
+    new_status = "Booked_by_student"    
+    booked_slot.status=new_status
+    
+    db.session.commit ()
+
+    return (redirect (url_for("viewAvailableSlots", user_id = student.student_id)))                     
+
+@app.route("/student/<int:student_id/exams/cancellation/<int: exam_id>")
+def student_cancels (student_id,exam_id):
+
+    student = Students.query.get_or_404(student_id)        
+    exam = Examination.query.get_or_404 (exam_id)
+
+    booked_slot = student.booked_slots
+    slot_to_be_canceled_basically = student.query.filter_by (examination_id = exam.examination_id).all()
+    booked_slot=slot_to_be_canceled_basically[0].booked_slots
+    new_status = "Canceled_By_Student"
+    booked_slot.status = new_status
+
+    db.session.commit()
+
+    return (redirect(url_for("viewAvailableSlots", user_id = student.student_id)))          

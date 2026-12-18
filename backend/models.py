@@ -1,4 +1,4 @@
-# From stackoverflow, #SOreadytohelp Milky Way!     
+# From stackoverflow, #SOreadytohelp! Milky Way!     
 from flask_sqlalchemy import SQLAlchemy  
 from datetime import datetime, timezone
 
@@ -53,8 +53,9 @@ class Slot(db.Model): # Parent
 
     slot_id = db.Column(db.Integer, primary_key=True) 
     examination_id = db.Column(db.Integer, db.ForeignKey('examinations.examination_id'), nullable=False) 
+    student_id = db.Column (db.Integer, db.ForeignKey ('students.student_id'))  
     examiner_id = db.Column (db.Integer, db.ForeignKey('examiners.examiner_id'), nullable=True) 
-    date = db.Column(db.Date, nullable=False) 
+    booking_date = db.Column(db.Date, nullable=False) 
     period_id = db.Column (db.Integer, db.ForeignKey('SlotsCreationPeriods.period_id'), primary_key=False)           
     start_time = db.Column(db.Time, nullable=False)     
     end_time = db.Column(db.Time, nullable=False)   
@@ -66,10 +67,10 @@ class Slot(db.Model): # Parent
 
     @property
     def is_available(self):
-        return self.booked_count < self.max_capacity+1
+        return self.booked_count < self.max_capacity        
 
     def __repr__(self):
-        return f'<ExamSlot {Examination.examination_name} on {self.date} ({self.start_time}-{self.end_time})>' 
+        return f'<ExamSlot {Examination.examination_name} on {self.booking_date} ({self.start_time}-{self.end_time})>' 
 
     booked_slots = db.relationship ('BookedSlots', cascade = "all, delete", backref = "slots", lazy = True)  
 
@@ -128,7 +129,7 @@ class Course(db.Model):
     slot_creation_periods = db.relationship('SlotCreationPeriods', cascade='all, delete', backref='courses', lazy=True)  
  
 class BookedSlots (db.Model): 
-    __tablename__= 'booked_slots'       
+    __tablename__= 'booked_slots'       # slots.rubrics = r, basically, in changeRubrics (user_id) 
     
     booking_id=db.Column (db.Integer, primary_key = True) 
     student_id=db.Column (db.Integer, db.ForeignKey('students.student_id'), primary_key=False)
@@ -170,8 +171,7 @@ class SlotCreationPeriods (db.Model): # Parent
     max_capacity = db.Column(db.Integer, nullable=False, default=30)  
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc)) 
     course_name = db.Column (db.String, db.ForeignKey ('courses.course_name'))
-
-    # slot = db.relationship ("examination_slots", cascae='all,delete', backref = 'slot_creation_periods', lazy=True)                                           
+                                       
     slots = db.relationship(
     "Slot",
     cascade="all, delete-orphan",
@@ -187,6 +187,7 @@ class Students (db.Model): # Parent
     department=db.Column (db.Integer, db.ForeignKey('depts.department_id')) 
     year_no=db.Column (db.String) 
     booked_slots=db.relationship('BookedSlots', cascade='all, delete', backref='students', lazy=True) 
+    slots = db.relationship ('Slots', cascade = 'all, delete', backref = 'students', lazy=True)     
 
 class Instructors(db.Model): 
     __tablename__='instructors' 
