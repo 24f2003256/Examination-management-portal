@@ -52,8 +52,7 @@ class Slot(db.Model): # Parent
     __tablename__ = 'examination_slots'
 
     slot_id = db.Column(db.Integer, primary_key=True) 
-    examination_id = db.Column(db.Integer, db.ForeignKey('examinations.examination_id'), nullable=False) 
-    student_id = db.Column (db.Integer, db.ForeignKey ('students.student_id'))  
+    examination_id = db.Column(db.Integer, db.ForeignKey('examinations.examination_id'), nullable=False)                    
     examiner_id = db.Column (db.Integer, db.ForeignKey('examiners.examiner_id'), nullable=True) 
     booking_date = db.Column(db.Date, nullable=False) 
     period_id = db.Column (db.Integer, db.ForeignKey('SlotsCreationPeriods.period_id'), primary_key=False)           
@@ -138,7 +137,7 @@ class BookedSlots (db.Model):
     rubric_id=db.Column(db.Integer, db.ForeignKey("RubricCriteria.rubric_id"), nullable=False) 
     slot_id=db.Column(db.Integer, db.ForeignKey ('examination_slots.slot_id'), nullable=False) 
 
-   
+    
 
 
 class Examiners(db.Model):
@@ -187,7 +186,6 @@ class Students (db.Model): # Parent
     department=db.Column (db.Integer, db.ForeignKey('depts.department_id')) 
     year_no=db.Column (db.String) 
     booked_slots=db.relationship('BookedSlots', cascade='all, delete', backref='students', lazy=True) 
-    slots = db.relationship ('Slots', cascade = 'all, delete', backref = 'students', lazy=True)     
 
 class Instructors(db.Model): 
     __tablename__='instructors' 

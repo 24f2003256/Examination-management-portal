@@ -22,13 +22,13 @@ def user_login():
 
         #print("Email/Username:", mailid)
         #print("Password received:", bool(pwd))
-        user=User.query.filter_by(mailid=mailid,password=pwd).first()
+        user=User.query.filter_by(mail_id=mailid,password=pwd).first()
         if user and user.role==2:
-            return redirect(url_for('examiner_dashboard',user_id=user.id))  
+            return redirect(url_for('examiner_dashboard',user_id=user.user_id))  
         elif user and user.role==1:
-            return redirect(url_for('admin_dashboard', user_id=user.id))    
+            return redirect(url_for('admin_dashboard', user_id=user.user_id))    
         elif user and user.role==3:
-            return redirect(url_for("studentDashboard", user_id=user.id))   
+            return redirect(url_for("studentDashboard", user_id=user.user_id))   
 
     return render_template("login.html",err_msg='Incorrect credentials')
 
@@ -56,7 +56,7 @@ def signup ():
 
 
 @app.route("/admin/<int:user_id>/",methods=["GET","POST"])
-def admin_dashboard(user_id):
+def admin_dashboard(user_id): # fine
     user=User.query.get_or_404(user_id) 
     courses=Course.query.all()
     depts=Departments.query.all()
@@ -64,12 +64,12 @@ def admin_dashboard(user_id):
     return render_template("admin_dashboard.html",user=user,courses=courses, depts=depts, instructors=instructors) 
 
 @app.route ("/admin/courses/<int:user_id>/", methods=["GET"])
-def viewCourses (user_id):
+def viewCourses (user_id): # fine
     courses = db.session.execute(db.select(Course)).scalars().all()
     return render_template("admin_courses.html", courses=courses)  
 
 @app.route ("/admin/courses/<int:course_id>/update", methods=["GET","POST"]) 
-def editCourses(course_id):
+def editCourses(course_id): # fine
     course=Course.query.get_or_404(course_id)
     if request.method == "POST":
           
@@ -85,7 +85,7 @@ def editCourses(course_id):
     return render_template("admin_courses.html")       
 
 @app.route ("/admin/courses/add/<int:user_id>", methods=["GET","POST"]) 
-def addCourses (user_id):         
+def addCourses (user_id):               # fine
     user=User.query.get_or_404(user_id)
 
     if request.method=='POST':
@@ -120,7 +120,7 @@ def addCourses (user_id):
 
 
 @app.route ("/admin/courses/<int: user_id>/<int:course_id>/delete", methods=["GET", "POST"])
-def deleteCourse (user_id, course_id): 
+def deleteCourses (user_id, course_id):         # fine
     user = User.query.get_or_404(user_id) 
     course = Course.query.get_or_404 (course_id) 
 
@@ -134,7 +134,7 @@ def deleteCourse (user_id, course_id):
 
 
 @app.route ( "/admin/examiners/<int: user_id>/" )
-def viewExaminers(user_id):
+def viewExaminers(user_id): # fine      
 
     user=User.query.get_or_404(user_id) 
       
@@ -146,7 +146,7 @@ def viewExaminers(user_id):
     "/admin/examiners/<int:user_id>/slots/<int:slot_id>/approve",
     methods=["GET", "POST"]
 )
-def approveExaminerSlot(user_id, slot_id):
+def approveExaminerSlot(user_id, slot_id):  # fine 🟩 
 
     user = User.query.get_or_404(user_id)
 
@@ -252,10 +252,10 @@ def addrubricsadmin(user_id,exam_id):
         db.session.commit()
 
         new_criteria = [
-            criteria1 = Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_1"), max_marks=35, weightage=35,description=request.form.get ("c_desc_1")),
-            criteria2=Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_2"), max_marks=35, weightage=35,description=request.form.get ("c_desc_2")),
-            criteria3=Criteria(rubric_id = rubricCriteria.rubric_id,criteria_name=request.form.get ("c_name_1"), max_marks=30, weightage=30,description=request.form.get ("c_desc_3"))
-        ]
+            Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_1"), max_marks=35, weightage=35,description=request.form.get ("c_desc_1")),
+            Criteria (rubric_id = rubricCriteria.rubric_id, criteria_name=request.form.get ("c_name_2"), max_marks=35, weightage=35,description=request.form.get ("c_desc_2")),
+            Criteria(rubric_id = rubricCriteria.rubric_id,criteria_name=request.form.get ("c_name_1"), max_marks=30, weightage=30,description=request.form.get ("c_desc_3"))
+        ]                       
 
         db.session.add_all(new_criteria)
         db.session.commit () 
@@ -263,7 +263,26 @@ def addrubricsadmin(user_id,exam_id):
         return redirect (url_for("viewExaminations"))           
 
     return render_template ("addrubricsasadmin.html", user=user, exam=exam)     
-        
+
+@app.route ("/admin/examination/<int: user_id>/showslots")
+def showSlots (user_id):    
+    user=User.query.get_or_404 (user_id)    
+
+    slots = Slot.query.filter_by (created_by = "Examiners").all()   
+
+    return render_template ("showSlots.html", slots = slots, user=user)     
+
+@app.route ("/admin/examiners/<int:user_id>/activateordeactivate")
+def activate_deactivate (user_id):
+    user=User.query.get_or_404 (user_id)    
+
+    not_deactivated = db.session.query (Examiners, User).outerjoin(User).filter_by (Examiners.status="Not_Deactivated" and User.is_approved=True)
+
+    deactivated = db.session.query (Examiners,User).outerjoin(User).filter_by (Examiners.status="Deactivated" and User.is_approved=False)       
+
+    return render_template ("show_activated_deactivated.html", not_deactivated=not_deactivated, deactivated=deactivated)        
+
+
 
 @app.route ("/admin/examination/<int: user_id>/viewrubrics/<int: examination_id>", methods=["GET", "POST"])
 def viewRubrics (user_id, examination_id): 
@@ -318,6 +337,7 @@ def escape_like(term: str) -> str:
 
 @app.route("/search<int: user_id>")
 def search(user_id): 
+    user = User.query.get_or_404(user_id)       
     query = request.args.get("q", "").strip()
     grouped_results = {}
 
@@ -357,13 +377,23 @@ def examiner_dashboard(user_id):
     instructors=Instructors.query.all()
     depts=Departments.query.all()
 
+    examiner = Examiners.query.get(user_id)
+    if (user.is_approved == False and examiner.status=="Deactivated"):
+        deactivated(user_id)    
+        if (user.is_approved == True and examiner.status=="Approved"):
+            activated(user_id)      
     return render_template("examiner_dashboard.html", courses=courses, instructors=instructors, depts=depts, user=user) 
 
 @app.route ("/examiner/<int:user_id>/examinations/")
-def examiner_examinations(user_id, exam_id = 0):
+def examiner_examinations(user_id):
 
         
     user=User.query.get_or_404(user_id) 
+
+    examiner = Examiners.query.get(user_id)
+
+    if (user.is_approved == False and examiner.status=="Deactivated"):
+        deactivated(user_id)        
 
     target_examiner_id = user.user_id  
     examinations = (
@@ -380,6 +410,14 @@ def availablity (user_id,exam_id):
     exam = Examination.query.get_or_404(exam_id)
 
     examiners = Examiners.query.get_or_404 (tuple([user.user_id, exam.examination_id]), description="Not found examiners!" )    
+
+    if (user.is_approved == False and examiners.status=="Deactivated"):
+        deactivated (user_id)           
+                
+        if (user.is_approved == True and examiners.status == "Approved"):
+            activated (user_id)      
+    
+
 
     av_slots = Slot.query.filter((Slot.period_id==None) & (Slot.created_by=="Admins"))
 
@@ -661,6 +699,19 @@ def viewStudents (user_id):
 
             
 
+def deactivated (user_id):
+    
+    ui_status = "Inactive"
+    return render_template ("deactivated.html", ui_status = ui_status)      
+
+def activated (user_id):
+
+    ui_status="Active"
+    repeat (user_id, ui_status)
+
+def repeat (user_id, ui_status):
+
+    return render_template ("activated.html", ui_status=ui_status), {"Refresh": "1; url="""}                      
 
 @app.route("/student/<int: user_id>/")
 def studentDashboard (user_id):
